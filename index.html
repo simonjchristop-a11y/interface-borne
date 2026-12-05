@@ -3,71 +3,77 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Borne panoramique</title>
+<title>Ardèche vue de … — Borne panoramique</title>
 <link rel="stylesheet" href="assets/css/borne.css">
 </head>
 <body>
 
 <section id="ecran-accueil" class="ecran actif">
-  <div id="diaporama"></div>
-  <div class="accueil-voile"></div>
-  <div class="accueil-legende">
-    <div id="accueil-titre" class="accueil-titre"></div>
-    <div id="accueil-sous-titre" class="accueil-sous-titre"></div>
-    <div class="accueil-astuce">Touchez l'image pour explorer le panorama</div>
-  </div>
-  <footer class="accueil-stats" id="accueil-stats"></footer>
-  <button class="btn btn-primaire accueil-explorer" id="btn-explorer">Explorer les territoires</button>
-</section>
-
-<section id="ecran-epcis" class="ecran">
-  <header class="barre">
-    <button class="btn" data-nav="accueil">Accueil</button>
-    <h1>Les territoires</h1>
-    <div class="barre-espace"></div>
+  <header class="bandeau">
+    <img src="assets/img/logo-07.png" class="bandeau-logo" alt="Ardèche 07">
+    <h1 class="bandeau-titre">Ardèche vue de ...</h1>
+    <img src="assets/img/logo-vue.png" class="bandeau-logo" alt="Ardèche vue de">
   </header>
-  <div class="defilement">
-    <div id="grille-epcis" class="grille grille-epcis"></div>
+  <div class="accueil-corps">
+    <div class="panneau-gauche">
+      <div id="grille-epcis" class="grille-logos"></div>
+    </div>
+    <div class="panneau-droit">
+      <div class="boite-bienvenue">
+        <p>Découvrez l'Ardèche à travers une mosaïque de paysages saisissants,
+        du plateau volcanique aux Gorges spectaculaires. Ce voyage visuel met
+        en lumière la diversité de notre territoire, des villages de caractère
+        aux panoramas grandioses. Explorez chaque intercommunalité pour plonger
+        au cœur de ce patrimoine naturel et historique unique.</p>
+      </div>
+      <div id="diaporama" class="boite-diapo">
+        <div id="diapo-legende" class="diapo-legende"></div>
+      </div>
+    </div>
   </div>
+  <footer id="accueil-stats" class="accueil-stats"></footer>
 </section>
 
 <section id="ecran-epci" class="ecran">
-  <header class="barre">
+  <header class="bandeau bandeau-page">
     <button class="btn" data-action="retour">Retour</button>
     <div class="barre-titre">
       <img id="epci-logo" class="barre-logo" alt="">
-      <h1 id="epci-nom"></h1>
+      <h1 id="epci-nom" class="bandeau-nom"></h1>
     </div>
-    <div class="barre-espace"></div>
+    <div class="bandeau-espace"></div>
+    <button class="btn" data-nav="accueil">Accueil</button>
   </header>
-  <div class="defilement">
-    <p id="epci-texte" class="texte-territoire"></p>
-    <h2 class="section-titre" id="epci-titre-vignettes">Les panoramas</h2>
-    <div id="epci-vignettes" class="rangee"></div>
-    <h2 class="section-titre">Les communes</h2>
-    <div id="epci-communes" class="grille grille-communes"></div>
-    <div class="pied-espace"></div>
+  <p id="epci-texte" class="texte-territoire"></p>
+  <h2 class="section-titre">Les communes</h2>
+  <div class="carrousel-cadre etendu">
+    <button class="fleche fleche-gauche" aria-label="Page précédente">‹</button>
+    <div id="epci-communes" class="carrousel"></div>
+    <button class="fleche fleche-droite" aria-label="Page suivante">›</button>
   </div>
+  <div id="epci-points" class="points"></div>
 </section>
 
 <section id="ecran-commune" class="ecran">
-  <header class="barre">
+  <header class="bandeau bandeau-page">
     <button class="btn" data-action="retour">Retour</button>
     <div class="barre-titre">
       <img id="commune-logo" class="barre-logo" alt="">
       <div>
-        <h1 id="commune-nom"></h1>
+        <h1 id="commune-nom" class="bandeau-nom"></h1>
         <div id="commune-epci" class="sous-titre-barre"></div>
       </div>
     </div>
-    <div class="barre-espace"></div>
+    <div class="bandeau-espace"></div>
+    <button class="btn" data-nav="accueil">Accueil</button>
   </header>
-  <div class="defilement">
-    <p id="commune-texte" class="texte-territoire"></p>
-    <h2 class="section-titre">Les panoramas</h2>
-    <div id="commune-vignettes" class="grille grille-vignettes"></div>
-    <div class="pied-espace"></div>
+  <p id="commune-texte" class="texte-territoire"></p>
+  <div class="carrousel-cadre etendu">
+    <button class="fleche fleche-gauche" aria-label="Page précédente">‹</button>
+    <div id="commune-vignettes" class="carrousel"></div>
+    <button class="fleche fleche-droite" aria-label="Page suivante">›</button>
   </div>
+  <div id="commune-points" class="points"></div>
 </section>
 
 <section id="ecran-pano" class="ecran ecran-pano">
@@ -77,8 +83,10 @@
     <button class="btn" data-action="retour">Retour</button>
     <div class="pano-titre">
       <div id="pano-nom" class="pano-nom"></div>
-      <div id="pano-territoire" class="pano-territoire"></div>
+      <div id="pano-territoire-texte" class="pano-territoire-texte"></div>
     </div>
+    <div class="bandeau-espace"></div>
+    <button class="btn" data-nav="accueil">Accueil</button>
     <button class="btn btn-icone" id="btn-info" title="Informations">i</button>
   </header>
   <div class="pano-outils">
@@ -88,7 +96,8 @@
     <button class="btn btn-icone" id="btn-plein" title="Plein écran">⛶</button>
   </div>
   <div id="pano-info" class="pano-info cache"></div>
-  <div id="pano-navigation" class="pano-nav"></div>
+  <button id="pano-prec" class="pano-fleche pano-fleche-gauche cache" aria-label="Panorama précédent">‹</button>
+  <button id="pano-suiv" class="pano-fleche pano-fleche-droite cache" aria-label="Panorama suivant">›</button>
 </section>
 
 <script src="moteur_borne.js"></script>

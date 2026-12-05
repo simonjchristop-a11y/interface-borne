@@ -11,8 +11,11 @@ interface-borne/
 ├── index.html                  ← l'interface (point d'entrée)
 ├── moteur_borne.json           ← base de données générée (source)
 ├── moteur_borne.js             ← la même base, embarquée pour le navigateur
+├── model-epci.HTML             ← maquette d'origine du design
 ├── assets/
 │   ├── css/borne.css
+│   ├── fonts/                  ← polices Charm + Montserrat (hors ligne)
+│   ├── img/                    ← fond de la borne + logos du bandeau
 │   ├── js/borne.js             ← logique de l'interface
 │   └── js/openseadragon.min.js ← visionneuse zoom/panoramique (embarquée, hors ligne)
 └── base/                       ← médias (vignettes, dzi, logos, txt)
@@ -20,8 +23,10 @@ interface-borne/
 
 ## Fonctionnement
 
-- **Accueil** : diaporama aléatoire des 270 vignettes.
-- **Explorer les territoires** : les 19 EPCI, puis leurs communes.
+- **Accueil** : bandeau avec les 2 logos et le titre de l'exposition, grille
+  des 19 territoires (logos), texte de bienvenue et diaporama légendé des
+  270 vignettes (clic sur le diaporama = ouverture du panorama).
+- **Territoires** : clic sur un logo EPCI → ses communes.
 - **Panoramique** : zoom et déplacement au doigt (piurement tactile, molette
   et double-clic fonctionnent aussi), navigation entre panoramas d'une même
   commune, panneau d'informations (résolution, taille réelle du tirage).

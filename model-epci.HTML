@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ardèche vue de ... - Accueil</title>
+    <link href="https://fonts.googleapis.com/css2?family=Charm:wght@400;700&family=Montserrat:ital,wght@0,300;0,500;1,300&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="js/papaparse.min.js"></script>
+    <style>
+        :root { 
+            --gold: #C5A059; 
+            --glass: rgba(0, 0, 0, 0.4); 
+            --border: 2px solid rgba(197, 160, 89, 0.9); 
+            --shadow: 0 10px 40px rgba(0,0,0,0.8);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { 
+            height: 100vh; width: 100vw; overflow: hidden; background: #000; 
+            font-family: 'Montserrat', sans-serif; color: #fff; 
+        }
+        
+        .master-container { 
+            height: 100%; width: 100%; display: flex; flex-direction: column; 
+            background: url('fond_borne.jpg') center/cover; padding: 2vh; 
+        }
+        
+        header { 
+            height: 12vh; width: 100%; display: flex; align-items: center; justify-content: space-between; 
+            background: var(--glass); border: var(--border); border-radius: 20px; 
+            padding: 0 4vh; margin-bottom: 2vh; backdrop-filter: blur(15px);
+            box-shadow: var(--shadow); flex-shrink: 0;
+        }
+        header h1 { font-family: 'Charm', cursive; color: var(--gold); font-size: 6vh; font-weight: 700; text-align: center; flex: 1; }
+        .header-logo { height: 8vh; width: auto; }
+
+        .main-content { flex: 1; display: flex; gap: 2vh; min-height: 0; }
+
+        /* Grille 3 colonnes pour éviter le défilement excessif */
+        .left-panel { 
+            flex: 0 0 40%; background: var(--glass); border: var(--border); border-radius: 25px; 
+            display: flex; flex-direction: column; padding: 2vh; backdrop-filter: blur(15px);
+        }
+        .logos-grid { 
+            display: grid; grid-template-columns: repeat(3, 1fr); 
+            gap: 1.5vh; overflow-y: auto; padding-right: 5px;
+        }
+        .logos-grid::-webkit-scrollbar { width: 5px; }
+        .logos-grid::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 10px; }
+
+        .grid-item { 
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(197, 160, 89, 0.2);
+            border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: 8px; cursor: pointer; transition: 0.2s;
+            height: 10vh;
+        }
+        .grid-item:active { background: var(--gold); transform: scale(0.95); }
+        .grid-item img { max-width: 90%; max-height: 90%; object-fit: contain; }
+
+        .visual-panel { flex: 1; display: flex; flex-direction: column; gap: 2vh; }
+        
+        .box-welcome { 
+            flex: 0 0 30%; background: var(--glass); border: var(--border); border-radius: 25px; 
+            display: flex; align-items: center; justify-content: center; 
+            padding: 2vh; text-align: center; backdrop-filter: blur(15px); font-size: 1.8vh; font-weight: 300; line-height: 1.4;
+        }
+        
+        .box-diapo { 
+            flex: 1; background: #000; border: var(--border); border-radius: 25px; 
+            overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center;
+        }
+        .box-diapo img { max-width: 100%; max-height: 100%; object-fit: contain; transition: opacity 1s ease-in-out; }
+
+        .photo-caption {
+            position: absolute; bottom: 0; width: 100%; background: rgba(0, 0, 0, 0.7); 
+            color: var(--gold); padding: 1.5vh; text-align: center; font-size: 2.2vh;
+            border-top: 1px solid var(--gold); backdrop-filter: blur(5px); text-transform: capitalize;
+        }
+    </style>
+</head>
+<body>
+
+<div class="master-container">
+    <header>
+        <img src="logo/logo_gemini.png" class="header-logo">
+        <h1>Ardèche vue de ...</h1>
+        <img src="logo/carte-klm.png" class="header-logo">
+    </header>
+    
+    <div class="main-content">
+        <div class="left-panel">
+            <div class="logos-grid">
+                <!-- Les liens vers les EPCI -->
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=ca-annonay-rhone-agglo'"><img src="logo/ca-annonay-rhone-agglo.png"></div>
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=ca-arche-agglo'"><img src="logo/ca-arche-agglo.png"></div>
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=cc-val-eyrieux'"><img src="logo/cc-val-eyrieux.png"></div>
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=ca-privas-centre-ardeche'"><img src="logo/ca-privas-centre-ardeche.png"></div>
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=cc-du-bassin-d-aubenas'"><img src="logo/cc-du-bassin-d-aubenas.png"></div>
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=cc-ardeche-des-sources-et-volcans'"><img src="logo/cc-ardeche-des-sources-et-volcans.png"></div>
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=cc-ardeche-rhone-coiron'"><img src="logo/cc-ardeche-rhone-coiron.png"></div>
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=cc-berg-et-coiron'"><img src="logo/cc-berg-et-coiron.png"></div>
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=cc-des-gorges-de-l-ardeche'"><img src="logo/cc-des-gorges-de-l-ardeche.png"></div>
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=cc-du-pays-beaume-drobie'"><img src="logo/cc-du-pays-beaume-drobie.png"></div>
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=cc-du-pays-de-lamastre'"><img src="logo/cc-du-pays-de-lamastre.png"></div>
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=cc-du-rhone-aux-gorges-de-l-ardeche'"><img src="logo/cc-du-rhone-aux-gorges-de-l-ardeche.png"></div>
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=cc-du-val-d-ay'"><img src="logo/cc-du-val-d-ay.png"></div>
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=cc-montagne-d-ardeche'"><img src="logo/cc-montagne-d-ardeche.png"></div>
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=cc-pays-des-vans-en-cevennes'"><img src="logo/cc-pays-des-vans-en-cevennes.png"></div>
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=cc-rhone-crussol'"><img src="logo/cc-rhone-crussol.png"></div>
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=cc-val-de-ligne'"><img src="logo/cc-val-de-ligne.png"></div>
+                <div class="grid-item" onclick="location.href='epci.HTML?epci=aidez-nous'"><img src="logo/aidez-nous.png"></div>
+            </div>
+        </div>
+
+        <div class="visual-panel">
+            <div class="box-welcome">
+                <p>Découvrez l'Ardèche à travers une mosaïque de paysages saisissants, du plateau volcanique aux Gorges spectaculaires. Ce voyage visuel met en lumière la diversité de notre territoire, des villages de caractère aux panoramas grandioses. Explorez chaque intercommunalité pour plonger au cœur de ce patrimoine naturel et historique unique.</p>
+            </div>
+            <div class="box-diapo">
+                <img id="mainSlide" src="fond_borne.jpg">
+                <div id="photoName" class="photo-caption"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let allData = [];
+    
+    // Chargement dynamique des images depuis le CSV
+    Papa.parse("ref-panoramas.csv", {
+        download: true, 
+        header: true, 
+        delimiter: ";", 
+        skipEmptyLines: true,
+        complete: function(results) {
+            allData = results.data.filter(row => row.fileman && row.fileman.toLowerCase().endsWith('.jpg'));
+            if(allData.length > 0) startDiapo();
+        }
+    });
+
+    function startDiapo() {
+        const img = document.getElementById('mainSlide');
+        const caption = document.getElementById('photoName');
+
+        const change = () => {
+            const pick = allData[Math.floor(Math.random() * allData.length)];
+            
+            img.style.opacity = 0;
+            caption.style.opacity = 0;
+
+            setTimeout(() => { 
+                img.src = `stock/${pick.fileman}`; 
+                let cleanName = pick.fileman.replace(/\.[^/.]+$/, "").replace(/-/g, ' ').replace(/_/g, ' ');
+                caption.innerText = cleanName; 
+                img.onload = () => {
+                    img.style.opacity = 1;
+                    caption.style.opacity = 1;
+                }; 
+            }, 1000);
+        };
+        
+        setInterval(change, 7000);
+        change();
+    }
+</script>
+</body>
+</html>
