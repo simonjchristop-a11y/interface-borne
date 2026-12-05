@@ -11,10 +11,14 @@
 <section id="ecran-accueil" class="ecran actif">
   <div id="diaporama"></div>
   <div class="accueil-voile"></div>
+  <header class="accueil-tete">
+    <div class="accueil-exposition">Ardèche vue de …</div>
+    <div class="accueil-exposition-sous">Exposition de photographies panoramiques</div>
+  </header>
   <div class="accueil-legende">
     <div id="accueil-titre" class="accueil-titre"></div>
     <div id="accueil-sous-titre" class="accueil-sous-titre"></div>
-    <div class="accueil-astuce">Touchez l'image pour explorer le panorama</div>
+    <div class="accueil-astuce">Touchez l'écran pour découvrir les territoires</div>
   </div>
   <footer class="accueil-stats" id="accueil-stats"></footer>
   <button class="btn btn-primaire accueil-explorer" id="btn-explorer">Explorer les territoires</button>
@@ -45,10 +49,6 @@
     <button class="btn" data-nav="accueil">Accueil</button>
   </header>
   <p id="epci-texte" class="texte-territoire"></p>
-  <div id="epci-bloc-panoramas">
-    <h2 class="section-titre">Les panoramas</h2>
-    <div id="epci-vignettes" class="rangee"></div>
-  </div>
   <h2 class="section-titre">Les communes</h2>
   <div class="carrousel-cadre etendu">
     <button class="fleche fleche-gauche" aria-label="Page précédente">‹</button>
@@ -98,7 +98,8 @@
     <button class="btn btn-icone" id="btn-plein" title="Plein écran">⛶</button>
   </div>
   <div id="pano-info" class="pano-info cache"></div>
-  <div id="pano-navigation" class="pano-nav"></div>
+  <button id="pano-prec" class="pano-fleche pano-fleche-gauche cache" aria-label="Panorama précédent">‹</button>
+  <button id="pano-suiv" class="pano-fleche pano-fleche-droite cache" aria-label="Panorama suivant">›</button>
 </section>
 
 <script src="moteur_borne.js"></script>
