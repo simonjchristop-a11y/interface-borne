@@ -26,9 +26,12 @@
     <h1>Les territoires</h1>
     <div class="barre-espace"></div>
   </header>
-  <div class="defilement">
-    <div id="grille-epcis" class="grille grille-epcis"></div>
+  <div class="carrousel-cadre plein">
+    <button class="fleche fleche-gauche" aria-label="Page précédente">‹</button>
+    <div id="epcis-pages" class="carrousel"></div>
+    <button class="fleche fleche-droite" aria-label="Page suivante">›</button>
   </div>
+  <div id="epcis-points" class="points"></div>
 </section>
 
 <section id="ecran-epci" class="ecran">
@@ -39,15 +42,20 @@
       <h1 id="epci-nom"></h1>
     </div>
     <div class="barre-espace"></div>
+    <button class="btn" data-nav="accueil">Accueil</button>
   </header>
-  <div class="defilement">
-    <p id="epci-texte" class="texte-territoire"></p>
-    <h2 class="section-titre" id="epci-titre-vignettes">Les panoramas</h2>
+  <p id="epci-texte" class="texte-territoire"></p>
+  <div id="epci-bloc-panoramas">
+    <h2 class="section-titre">Les panoramas</h2>
     <div id="epci-vignettes" class="rangee"></div>
-    <h2 class="section-titre">Les communes</h2>
-    <div id="epci-communes" class="grille grille-communes"></div>
-    <div class="pied-espace"></div>
   </div>
+  <h2 class="section-titre">Les communes</h2>
+  <div class="carrousel-cadre etendu">
+    <button class="fleche fleche-gauche" aria-label="Page précédente">‹</button>
+    <div id="epci-communes" class="carrousel"></div>
+    <button class="fleche fleche-droite" aria-label="Page suivante">›</button>
+  </div>
+  <div id="epci-points" class="points"></div>
 </section>
 
 <section id="ecran-commune" class="ecran">
@@ -61,13 +69,15 @@
       </div>
     </div>
     <div class="barre-espace"></div>
+    <button class="btn" data-nav="accueil">Accueil</button>
   </header>
-  <div class="defilement">
-    <p id="commune-texte" class="texte-territoire"></p>
-    <h2 class="section-titre">Les panoramas</h2>
-    <div id="commune-vignettes" class="grille grille-vignettes"></div>
-    <div class="pied-espace"></div>
+  <p id="commune-texte" class="texte-territoire"></p>
+  <div class="carrousel-cadre etendu">
+    <button class="fleche fleche-gauche" aria-label="Page précédente">‹</button>
+    <div id="commune-vignettes" class="carrousel"></div>
+    <button class="fleche fleche-droite" aria-label="Page suivante">›</button>
   </div>
+  <div id="commune-points" class="points"></div>
 </section>
 
 <section id="ecran-pano" class="ecran ecran-pano">

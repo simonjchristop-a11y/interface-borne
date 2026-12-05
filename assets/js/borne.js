@@ -8,7 +8,7 @@
      Défaut : "base/" (index.html posé à côté du dossier base). */
   var BASE_DIR = 'base/';
 
-  var DUREE_DIAPO = 7000;
+  var DUREE_DIAPO = 8000;
   var DUREE_INACTIVITE = 90000;
 
   function res(u) {
@@ -32,6 +32,80 @@
       var tmp = copie[i]; copie[i] = copie[j]; copie[j] = tmp;
     }
     return copie;
+  }
+
+  /* ---------- Carrousel paginé horizontal ---------- */
+
+  function majPoints(conteneur) {
+    var points = conteneur.__points;
+    if (!points || !points.children.length) { return; }
+    var idx = Math.round(conteneur.scrollLeft / Math.max(1, conteneur.clientWidth));
+    for (var i = 0; i < points.children.length; i++) {
+      points.children[i].classList.toggle('actif', i === idx);
+    }
+    majFleches(conteneur, idx);
+  }
+
+  function majFleches(conteneur, idx) {
+    var cadre = conteneur.parentElement;
+    var g = cadre.querySelector('.fleche-gauche');
+    var d = cadre.querySelector('.fleche-droite');
+    var max = conteneur.scrollWidth - conteneur.clientWidth - 4;
+    if (g) { g.classList.toggle('invisible', conteneur.scrollLeft <= 4); }
+    if (d) { d.classList.toggle('invisible', conteneur.scrollLeft >= max); }
+  }
+
+  function vaPage(conteneur, idx) {
+    conteneur.scrollTo({ left: idx * conteneur.clientWidth, behavior: 'smooth' });
+  }
+
+  function construireCarrousel(conteneur, points, items, fabrique, parPage) {
+    conteneur.textContent = '';
+    conteneur.scrollLeft = 0;
+    if (points) { points.textContent = ''; }
+    conteneur.__points = points;
+    if (!items.length) { return; }
+
+    var pages = Math.ceil(items.length / parPage);
+    for (var p = 0; p < pages; p++) {
+      var page = el('div', 'carrousel-page');
+      var tranche = items.slice(p * parPage, (p + 1) * parPage);
+      for (var i = 0; i < tranche.length; i++) {
+        page.appendChild(fabrique(tranche[i]));
+      }
+      conteneur.appendChild(page);
+    }
+
+    if (points && pages > 1) {
+      for (var d = 0; d < pages; d++) {
+        (function (idx) {
+          var b = el('button', 'point');
+          b.setAttribute('aria-label', 'Page ' + (idx + 1));
+          b.addEventListener('click', function () { vaPage(conteneur, idx); });
+          points.appendChild(b);
+        })(d);
+      }
+    }
+
+    if (!conteneur.__ecoute) {
+      conteneur.__ecoute = true;
+      conteneur.addEventListener('scroll', function () { majPoints(conteneur); }, { passive: true });
+    }
+    majPoints(conteneur);
+  }
+
+  function brancheFleches(cadre, conteneur) {
+    var g = cadre.querySelector('.fleche-gauche');
+    var d = cadre.querySelector('.fleche-droite');
+    function pageCourante() {
+      return Math.round(conteneur.scrollLeft / Math.max(1, conteneur.clientWidth));
+    }
+    if (g) {
+      g.addEventListener('click', function () { vaPage(conteneur, pageCourante() - 1); });
+    }
+    if (d) {
+      d.addEventListener('click', function () { vaPage(conteneur, pageCourante() + 1); });
+    }
   }
 
   /* ---------- Navigation entre écrans ---------- */
@@ -106,7 +180,7 @@
       vide.appendChild(el('div', null, v.commune_nom || 'Panorama'));
       vide.appendChild(el('div', null, 'Photo bientôt disponible'));
       conteneur.appendChild(vide);
-      setTimeout(function () { vide.remove(); }, DUREE_DIAPO - 100);
+      setTimeout(function () { vide.remove(); }, DUREE_DIAPO - 200);
     });
 
     var anciens = conteneur.querySelectorAll('img');
@@ -115,7 +189,7 @@
     }
     setTimeout(function () {
       while (conteneur.children.length > 3) { conteneur.removeChild(conteneur.firstChild); }
-    }, 1200);
+    }, 1500);
 
     img.src = res(v.url);
     conteneur.appendChild(img);
@@ -130,22 +204,35 @@
 
   /* ---------- Écran des EPCI ---------- */
 
+  function carteTerritoire(nom, logoUrl, detail, auClic) {
+    var carte = el('div', 'carte');
+    var corps = el('div', 'carte-corps');
+    corps.appendChild(logoOuInitiales(logoUrl, nom));
+    var textes = el('div');
+    textes.appendChild(el('div', 'carte-nom', nom));
+    if (detail) { textes.appendChild(el('div', 'carte-detail', detail)); }
+    corps.appendChild(textes);
+    carte.appendChild(corps);
+    carte.addEventListener('click', auClic);
+    return carte;
+  }
+
   function initEpcis() {
-    var grille = $('grille-epcis');
     var epcis = M.ecrans.toutes_les_epci.epcis;
-    epcis.forEach(function (e) {
-      var carte = el('div', 'carte');
-      var corps = el('div', 'carte-corps');
-      corps.appendChild(logoOuInitiales(e.logo ? res(e.logo.url) : null, e.nom));
-      var textes = el('div');
-      textes.appendChild(el('div', 'carte-nom', e.nom));
-      textes.appendChild(el('div', 'carte-detail',
-        e.communes.length + ' communes · ' + e.diaporama_vignettes.length + ' panoramas'));
-      corps.appendChild(textes);
-      carte.appendChild(corps);
-      carte.addEventListener('click', function () { ouvreEpci(e); });
-      grille.appendChild(carte);
-    });
+    construireCarrousel(
+      $('epcis-pages'), $('epcis-points'),
+      epcis,
+      function (e) {
+        return carteTerritoire(
+          e.nom,
+          e.logo ? res(e.logo.url) : null,
+          e.communes.length + ' communes · ' + e.diaporama_vignettes.length + ' panoramas',
+          function () { ouvreEpci(e); }
+        );
+      },
+      8
+    );
+    brancheFleches($('epcis-pages').parentElement, $('epcis-pages'));
   }
 
   function logoOuInitiales(urlLogo, nom) {
@@ -167,7 +254,7 @@
     return el('div', 'logo-vide', init);
   }
 
-  /* ---------- Écran d'un EPCI ---------- */
+  /* ---------- Textes des territoires ---------- */
 
   function chargeTexte(url, cible) {
     cible.textContent = '';
@@ -183,6 +270,8 @@
     }).catch(function () { cible.classList.add('cache'); });
   }
 
+  /* ---------- Écran d'un EPCI ---------- */
+
   function ouvreEpci(e) {
     $('epci-nom').textContent = e.nom;
     var logo = $('epci-logo');
@@ -195,33 +284,32 @@
     }
     chargeTexte(e.textes && e.textes[0] ? e.textes[0].url : null, $('epci-texte'));
 
-    var titreVignettes = $('epci-titre-vignettes');
+    var bloc = $('epci-bloc-panoramas');
     var conteneur = $('epci-vignettes');
     conteneur.textContent = '';
     if (e.diaporama_vignettes.length) {
-      titreVignettes.classList.remove('cache');
+      bloc.classList.remove('cache');
       e.diaporama_vignettes.forEach(function (v) {
-        conteneur.appendChild(carteVignette(v, e.diaporama_vignettes));
+        conteneur.appendChild(carteVignette(v, e.diaporama_vignettes, false));
       });
     } else {
-      titreVignettes.classList.add('cache');
+      bloc.classList.add('cache');
     }
 
-    var grille = $('epci-communes');
-    grille.textContent = '';
-    e.communes.forEach(function (c) {
-      var carte = el('div', 'carte');
-      var corps = el('div', 'carte-corps');
-      corps.appendChild(logoOuInitiales(c.logo ? res(c.logo.url) : null, c.nom));
-      var textes = el('div');
-      textes.appendChild(el('div', 'carte-nom', c.nom));
-      textes.appendChild(el('div', 'carte-detail', c.galerie_vignettes.length + ' panorama' +
-        (c.galerie_vignettes.length > 1 ? 's' : '')));
-      corps.appendChild(textes);
-      carte.appendChild(corps);
-      carte.addEventListener('click', function () { ouvreCommune(c, e); });
-      grille.appendChild(carte);
-    });
+    construireCarrousel(
+      $('epci-communes'), $('epci-points'),
+      e.communes,
+      function (c) {
+        return carteTerritoire(
+          c.nom,
+          c.logo ? res(c.logo.url) : null,
+          c.galerie_vignettes.length ? c.galerie_vignettes.length + ' panorama' +
+            (c.galerie_vignettes.length > 1 ? 's' : '') : null,
+          function () { ouvreCommune(c, e); }
+        );
+      },
+      12
+    );
 
     va('ecran-epci');
   }
@@ -241,20 +329,25 @@
     }
     chargeTexte(c.textes && c.textes[0] ? c.textes[0].url : null, $('commune-texte'));
 
-    var grille = $('commune-vignettes');
-    grille.textContent = '';
-    if (!c.galerie_vignettes.length) {
-      var vide = el('div', 'vignette-placeholder', 'Aucun panorama pour cette commune');
-      grille.appendChild(vide);
-    }
-    c.galerie_vignettes.forEach(function (v) {
-      grille.appendChild(carteVignette(v, c.galerie_vignettes));
-    });
+    var vignettes = c.galerie_vignettes;
+    construireCarrousel(
+      $('commune-vignettes'), $('commune-points'),
+      vignettes.length ? vignettes : [null],
+      function (v) {
+        if (!v) {
+          var vide = el('div', 'carte');
+          vide.appendChild(el('div', 'vignette-placeholder', 'Aucun panorama pour cette commune'));
+          return vide;
+        }
+        return carteVignette(v, vignettes, true);
+      },
+      8
+    );
 
     va('ecran-commune');
   }
 
-  function carteVignette(v, groupe) {
+  function carteVignette(v, groupe, grande) {
     var carte = el('div', 'carte vignette-carte');
     var img = el('img', 'vignette-img');
     img.alt = v.donnees_panorama.nom_panorama || '';
@@ -267,7 +360,9 @@
     carte.appendChild(img);
     var corps = el('div', 'carte-corps');
     corps.appendChild(el('div', 'carte-nom', v.donnees_panorama.nom_panorama || 'Panorama'));
-    corps.appendChild(el('div', 'carte-detail', v.donnees_panorama.resolution_px || ''));
+    if (!grande) {
+      corps.appendChild(el('div', 'carte-detail', v.donnees_panorama.resolution_px || ''));
+    }
     carte.appendChild(corps);
     carte.addEventListener('click', function () { ouvrePanorama(v, groupe); });
     return carte;
@@ -276,8 +371,6 @@
   /* ---------- Visionneuse panoramique ---------- */
 
   var viewer = null;
-  var groupePanoramas = [];
-  var indexPanorama = -1;
 
   function initViewer() {
     viewer = OpenSeadragon({
@@ -310,8 +403,7 @@
   }
 
   function ouvrePanorama(v, groupe) {
-    groupePanoramas = (groupe && groupe.length > 1) ? groupe : [];
-    indexPanorama = groupePanoramas.indexOf(v);
+    var groupePanoramas = (groupe && groupe.length > 1) ? groupe : [];
 
     var d = v.donnees_panorama || {};
     $('pano-nom').textContent = d.nom_panorama || v.commune_nom || 'Panorama';
@@ -320,8 +412,7 @@
 
     var info = $('pano-info');
     info.textContent = '';
-    var h = el('h3', null, 'Informations');
-    info.appendChild(h);
+    info.appendChild(el('h3', null, 'Informations'));
     var dl = el('dl');
     function ligne(term, val) {
       if (val === undefined || val === null || val === '') { return; }
