@@ -30,7 +30,10 @@ interface-borne/
 - **Panoramique** : zoom et déplacement au doigt (piurement tactile, molette
   et double-clic fonctionnent aussi), navigation entre panoramas d'une même
   commune, panneau d'informations (résolution, taille réelle du tirage).
-- Après 90 secondes sans contact, la borne revient d'elle-même à l'accueil.
+
+Le **mode kiosque** (clic droit bloqué, plein écran automatique, retour à
+l'accueil après 90 secondes sans contact) ne s'active que si l'adresse
+contient `?kiosque=1` — voir plus bas.
 
 Les médias absents de `base/` s'affichent comme « photo bientôt disponible » :
 l'interface fonctionne avec n'importe quel sous-ensemble du dossier `base`.
@@ -52,12 +55,16 @@ puis ouvrir http://localhost:8000/
 
 1. Copier `index.html`, `moteur_borne.js` et le dossier `assets/` dans
    `F:\borne\` (à côté du dossier `base`).
-2. Ouvrir `index.html` avec Firefox.
-3. Pour le mode kiosque, créer un raccourci avec pour cible :
+2. Pour les tests : ouvrir `index.html` avec Firefox (clic droit, console
+   F12 et navigation normales).
+3. Pour le mode kiosque (exposition) : créer un raccourci avec pour cible :
 
 ```
-"C:\Program Files\Mozilla Firefox\firefox.exe" -kiosk file:///F:/borne/index.html
+"C:\Program Files\Mozilla Firefox\firefox.exe" -kiosk "file:///F:/borne/index.html?kiosque=1"
 ```
+
+Le `?kiosque=1` active les protections visiteur : menu contextuel bloqué,
+plein écran automatique, retour à l'accueil après 90 secondes d'inactivité.
 
 ## Mettre à jour les données
 

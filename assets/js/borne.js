@@ -11,6 +11,10 @@
   var DUREE_DIAPO = 8000;
   var DUREE_INACTIVITE = 90000;
 
+  /* Mode kiosque : actif uniquement si l'adresse contient ?kiosque=1
+     (clic droit bloque, plein ecran auto, retour a l'accueil apres inactivite). */
+  var MODE_KIOSQUE = /[?&]kiosque=1/.test(location.search);
+
   function res(u) {
     if (!u) { return u; }
     return String(u).replace(/^(\.\.\/)+base\//, BASE_DIR).replace(/^(\.\.\/)+/, BASE_DIR);
@@ -437,7 +441,7 @@
     $('pano-erreur').classList.add('cache');
     info.classList.add('cache');
     va('ecran-pano');
-    pleinEcran(true);
+    if (MODE_KIOSQUE) { pleinEcran(true); }
 
     if (!viewer) { initViewer(); }
     viewer.open(res(v.dzi_url));
@@ -489,6 +493,7 @@
   /* ---------- Inactivité ---------- */
 
   function resetInactivite() {
+    if (!MODE_KIOSQUE) { return; }
     clearTimeout(window.__idleTimer);
     window.__idleTimer = setTimeout(function () {
       if (ecranCourant !== 'ecran-accueil') {
@@ -499,12 +504,16 @@
       }
     }, DUREE_INACTIVITE);
   }
-  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (evt) {
-    document.addEventListener(evt, resetInactivite, { passive: true });
-  });
+  if (MODE_KIOSQUE) {
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (evt) {
+      document.addEventListener(evt, resetInactivite, { passive: true });
+    });
+  }
 
-  /* ---------- Empêcher le menu contextuel (écran tactile) ---------- */
-  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  /* ---------- Empêcher le menu contextuel (écran tactile, kiosque) ---------- */
+  if (MODE_KIOSQUE) {
+    document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
 
   /* ---------- Démarrage ---------- */
   initAccueil();
