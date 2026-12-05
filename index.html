@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Borne panoramique</title>
+<link rel="stylesheet" href="assets/css/borne.css">
+</head>
+<body>
+
+<section id="ecran-accueil" class="ecran actif">
+  <div id="diaporama"></div>
+  <div class="accueil-voile"></div>
+  <div class="accueil-legende">
+    <div id="accueil-titre" class="accueil-titre"></div>
+    <div id="accueil-sous-titre" class="accueil-sous-titre"></div>
+    <div class="accueil-astuce">Touchez l'image pour explorer le panorama</div>
+  </div>
+  <footer class="accueil-stats" id="accueil-stats"></footer>
+  <button class="btn btn-primaire accueil-explorer" id="btn-explorer">Explorer les territoires</button>
+</section>
+
+<section id="ecran-epcis" class="ecran">
+  <header class="barre">
+    <button class="btn" data-nav="accueil">Accueil</button>
+    <h1>Les territoires</h1>
+    <div class="barre-espace"></div>
+  </header>
+  <div class="defilement">
+    <div id="grille-epcis" class="grille grille-epcis"></div>
+  </div>
+</section>
+
+<section id="ecran-epci" class="ecran">
+  <header class="barre">
+    <button class="btn" data-action="retour">Retour</button>
+    <div class="barre-titre">
+      <img id="epci-logo" class="barre-logo" alt="">
+      <h1 id="epci-nom"></h1>
+    </div>
+    <div class="barre-espace"></div>
+  </header>
+  <div class="defilement">
+    <p id="epci-texte" class="texte-territoire"></p>
+    <h2 class="section-titre" id="epci-titre-vignettes">Les panoramas</h2>
+    <div id="epci-vignettes" class="rangee"></div>
+    <h2 class="section-titre">Les communes</h2>
+    <div id="epci-communes" class="grille grille-communes"></div>
+    <div class="pied-espace"></div>
+  </div>
+</section>
+
+<section id="ecran-commune" class="ecran">
+  <header class="barre">
+    <button class="btn" data-action="retour">Retour</button>
+    <div class="barre-titre">
+      <img id="commune-logo" class="barre-logo" alt="">
+      <div>
+        <h1 id="commune-nom"></h1>
+        <div id="commune-epci" class="sous-titre-barre"></div>
+      </div>
+    </div>
+    <div class="barre-espace"></div>
+  </header>
+  <div class="defilement">
+    <p id="commune-texte" class="texte-territoire"></p>
+    <h2 class="section-titre">Les panoramas</h2>
+    <div id="commune-vignettes" class="grille grille-vignettes"></div>
+    <div class="pied-espace"></div>
+  </div>
+</section>
+
+<section id="ecran-pano" class="ecran ecran-pano">
+  <div id="osd"></div>
+  <div id="pano-erreur" class="pano-erreur cache">Ce panorama n'est pas encore disponible sur cette borne.</div>
+  <header class="pano-barre">
+    <button class="btn" data-action="retour">Retour</button>
+    <div class="pano-titre">
+      <div id="pano-nom" class="pano-nom"></div>
+      <div id="pano-territoire" class="pano-territoire"></div>
+    </div>
+    <button class="btn btn-icone" id="btn-info" title="Informations">i</button>
+  </header>
+  <div class="pano-outils">
+    <button class="btn btn-icone" id="btn-zoom-plus" title="Zoomer">+</button>
+    <button class="btn btn-icone" id="btn-zoom-moins" title="Dézoomer">−</button>
+    <button class="btn btn-icone" id="btn-cadre" title="Vue d'ensemble">⤢</button>
+    <button class="btn btn-icone" id="btn-plein" title="Plein écran">⛶</button>
+  </div>
+  <div id="pano-info" class="pano-info cache"></div>
+  <div id="pano-navigation" class="pano-nav"></div>
+</section>
+
+<script src="moteur_borne.js"></script>
+<script src="assets/js/openseadragon.min.js"></script>
+<script src="assets/js/borne.js"></script>
+</body>
+</html>
