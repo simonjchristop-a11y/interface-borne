@@ -290,6 +290,7 @@
     );
 
     va('ecran-epci');
+    construitMiniCarteEpci(e);
   }
 
   function carteTerritoire(nom, logoUrl, detail, auClic) {
@@ -336,6 +337,7 @@
     );
 
     va('ecran-commune');
+    construitMiniCarteCommune(c, epci);
   }
 
   function ligneExif(d) {
@@ -481,10 +483,282 @@
     }
   });
 
+  /* ---------- Carte de l'Ardèche (SVG dessiné à partir des données GeoJSON) ---------- */
+
+  var CD = window.CARTE_DATA || null;
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  var MOTS_VIDES = { de: 1, du: 1, des: 1, le: 1, la: 1, les: 1, l: 1, d: 1, en: 1, a: 1, et: 1 };
+
+  function normaliseNom(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function cleEpci(s) {
+    return normaliseNom(s).split(' ').filter(function (m) {
+      return m && !MOTS_VIDES[m];
+    }).join(' ');
+  }
+  function cleCommune(s) { return normaliseNom(s); }
+
+  var indexEpcis = null;
+  var indexCommunes = null;
+  var geoEpcis = null;
+  var geoCommunes = null;
+  var proj = null;
+
+  function initIndexCarte() {
+    if (indexEpcis || !CD) { return; }
+    indexEpcis = {};
+    geoEpcis = {};
+    geoCommunes = {};
+    M.ecrans.toutes_les_epci.epcis.forEach(function (e) {
+      indexEpcis[cleEpci(e.nom)] = e;
+    });
+    CD.epcis.forEach(function (g) {
+      geoEpcis[cleEpci(g.nom)] = g;
+    });
+    CD.communes.forEach(function (g) {
+      geoCommunes[cleCommune(g.nom)] = g;
+    });
+    indexCommunes = {};
+    M.ecrans.toutes_les_epci.epcis.forEach(function (e) {
+      (e.communes || []).forEach(function (c) {
+        indexCommunes[cleCommune(c.nom)] = { commune: c, epci: e };
+      });
+    });
+  }
+
+  function geoEpciParNom(nom) {
+    if (!CD) { return null; }
+    initIndexCarte();
+    return geoEpcis[cleEpci(nom)] || null;
+  }
+
+  function geoCommuneParNom(nom) {
+    if (!CD) { return null; }
+    initIndexCarte();
+    return geoCommunes[cleCommune(nom)] || null;
+  }
+
+  function initProjection() {
+    if (proj || !CD) { return; }
+    var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    CD.departement.polygones.forEach(function (poly) {
+      poly.forEach(function (anneau) {
+        anneau.forEach(function (pt) {
+          if (pt[0] < x0) { x0 = pt[0]; }
+          if (pt[0] > x1) { x1 = pt[0]; }
+          if (pt[1] < y0) { y0 = pt[1]; }
+          if (pt[1] > y1) { y1 = pt[1]; }
+        });
+      });
+    });
+    var marge = 0.05;
+    var dLon = (x1 - x0) * (1 + marge * 2);
+    var dLat = (y1 - y0) * (1 + marge * 2);
+    var cosLat = Math.cos((y0 + y1) / 2 * Math.PI / 180);
+    var largeur = 1000;
+    var echelle = largeur / (dLon * cosLat);
+    proj = {
+      x0: x0 - (x1 - x0) * marge,
+      y1: y1 + (y1 - y0) * marge,
+      echelle: echelle,
+      w: largeur,
+      h: Math.round(dLat * echelle)
+    };
+  }
+
+  function px(lon) { return Math.round((lon - proj.x0) * proj.echelle * 10) / 10; }
+  function py(lat) { return Math.round((proj.y1 - lat) * proj.echelle * 10) / 10; }
+
+  function cheminPolygones(polygones) {
+    initProjection();
+    var d = '';
+    polygones.forEach(function (poly) {
+      poly.forEach(function (anneau) {
+        d += 'M';
+        anneau.forEach(function (pt, i) {
+          d += (i ? 'L' : '') + px(pt[0]) + ' ' + py(pt[1]);
+        });
+        d += 'Z';
+      });
+    });
+    return d;
+  }
+
+  function svgEl(tag) { return document.createElementNS(SVG_NS, tag); }
+
+  function polyPath(d, classe, titre, auClic) {
+    var p = svgEl('path');
+    p.setAttribute('d', d);
+    if (classe) { p.setAttribute('class', classe); }
+    if (titre) {
+      var t = svgEl('title');
+      t.textContent = titre;
+      p.appendChild(t);
+    }
+    if (auClic) { p.addEventListener('click', auClic); }
+    return p;
+  }
+
+  function svgCarte() {
+    initProjection();
+    var svg = svgEl('svg');
+    svg.setAttribute('viewBox', '0 0 ' + proj.w + ' ' + proj.h);
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    return svg;
+  }
+
+  function fondDepartement(svg) {
+    svg.appendChild(polyPath(cheminPolygones(CD.departement.polygones), 'carte-dept'));
+  }
+
+  function nbPanoramas(e) {
+    var n = 0;
+    (e.communes || []).forEach(function (c) {
+      n += (c.galerie_vignettes || []).length;
+    });
+    return n;
+  }
+
+  /* Grande carte : écran dédié, liste des territoires synchronisée */
+
+  function construitGrandeCarte() {
+    if (!CD) { return; }
+    initIndexCarte();
+    var svg = $('carte-svg');
+    if (svg.__construit) { return; }
+    svg.__construit = true;
+    initProjection();
+    svg.setAttribute('viewBox', '0 0 ' + proj.w + ' ' + proj.h);
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    fondDepartement(svg);
+    CD.epcis.forEach(function (g) {
+      var e = indexEpcis[cleEpci(g.nom)];
+      if (!e) {
+        svg.appendChild(polyPath(cheminPolygones(g.polygones), 'poly-epci-vide',
+          g.nom + ' \u2014 aucun panorama')); 
+        return;
+      }
+      var p = polyPath(cheminPolygones(g.polygones), 'poly-epci', e.nom, function () {
+        ouvreEpci(e);
+      });
+      p.__cle = cleEpci(e.nom);
+      svg.appendChild(p);
+    });
+  }
+
+  function construitListeCarte() {
+    if (!CD) { return; }
+    initIndexCarte();
+    var liste = $('carte-liste');
+    if (liste.__construit) { return; }
+    liste.__construit = true;
+    M.ecrans.toutes_les_epci.epcis.forEach(function (e) {
+      var item = el('button', 'carte-item');
+      item.__cle = cleEpci(e.nom);
+      var nb = nbPanoramas(e);
+      item.appendChild(el('span', 'carte-item-nom', e.nom));
+      item.appendChild(el('span', 'carte-item-nb',
+        nb ? nb + ' pano' + (nb > 1 ? 's' : '') : ''));
+      item.addEventListener('click', function () { ouvreEpci(e); });
+      item.addEventListener('pointerenter', function () { surligneEpci(e.nom); });
+      item.addEventListener('pointerleave', function () { surligneEpci(null); });
+      liste.appendChild(item);
+    });
+  }
+
+  function surligneEpci(nom) {
+    var svg = $('carte-svg');
+    if (!svg || !svg.__construit) { return; }
+    var cible = nom ? cleEpci(nom) : null;
+    var paths = svg.querySelectorAll('.poly-epci');
+    for (var i = 0; i < paths.length; i++) {
+      paths[i].classList.toggle('actif', cible !== null && paths[i].__cle === cible);
+    }
+    var items = $('carte-liste').querySelectorAll('.carte-item');
+    for (var j = 0; j < items.length; j++) {
+      items[j].classList.toggle('actif', cible !== null && items[j].__cle === cible);
+    }
+  }
+
+  /* Mini-carte d'un EPCI : communes cliquables */
+
+  function construitMiniCarteEpci(e) {
+    var cont = $('mini-carte-epci');
+    if (!CD || !cont) { return; }
+    initIndexCarte();
+    cont.textContent = '';
+    var svg = svgCarte();
+    fondDepartement(svg);
+    var cleCourant = cleEpci(e.nom);
+    CD.epcis.forEach(function (g) {
+      var cle = cleEpci(g.nom);
+      if (cle === cleCourant) { return; }
+      svg.appendChild(polyPath(cheminPolygones(g.polygones),
+        indexEpcis[cle] ? 'poly-autre' : 'poly-autre-vide', g.nom));
+    });
+    var geo = geoEpcis[cleCourant];
+    if (geo) {
+      svg.appendChild(polyPath(cheminPolygones(geo.polygones), 'poly-epci actif', e.nom));
+    }
+    (e.communes || []).forEach(function (c) {
+      var g = geoCommunes[cleCommune(c.nom)];
+      if (!g) { return; }
+      svg.appendChild(polyPath(cheminPolygones(g.polygones), 'poly-commune', c.nom,
+        function () { ouvreCommune(c, e); }));
+    });
+    cont.appendChild(svg);
+  }
+
+  /* Mini-carte "vous êtes ici" d'une commune */
+
+  function construitMiniCarteCommune(c, e) {
+    var cont = $('mini-carte-commune');
+    if (!CD || !cont) { return; }
+    initIndexCarte();
+    cont.textContent = '';
+    var svg = svgCarte();
+    fondDepartement(svg);
+    var cleE = e ? cleEpci(e.nom) : cleEpci(c.epci_nom || '');
+    var geoE = geoEpcis[cleE];
+    CD.epcis.forEach(function (g) {
+      var cle = cleEpci(g.nom);
+      if (cle === cleE) { return; }
+      svg.appendChild(polyPath(cheminPolygones(g.polygones),
+        indexEpcis[cle] ? 'poly-autre' : 'poly-autre-vide', g.nom));
+    });
+    if (geoE) {
+      svg.appendChild(polyPath(cheminPolygones(geoE.polygones), 'poly-epci actif',
+        e ? e.nom : (c.epci_nom || '')));
+    }
+    (e ? e.communes || [] : []).forEach(function (autre) {
+      var cleC = cleCommune(autre.nom);
+      if (cleC === cleCommune(c.nom)) { return; }
+      var g = geoCommunes[cleC];
+      if (!g) { return; }
+      svg.appendChild(polyPath(cheminPolygones(g.polygones), 'poly-commune', autre.nom,
+        function () { ouvreCommune(autre, e); }));
+    });
+    var geoC = geoCommunes[cleCommune(c.nom)];
+    if (geoC) {
+      svg.appendChild(polyPath(cheminPolygones(geoC.polygones), 'poly-commune actif', c.nom));
+    }
+    cont.appendChild(svg);
+  }
+
   /* ---------- Boutons communs ---------- */
 
   document.querySelectorAll('[data-nav="accueil"]').forEach(function (b) {
     b.addEventListener('click', function () { va('ecran-accueil'); });
+  });
+  document.querySelectorAll('[data-nav="carte"]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      va('ecran-carte');
+      construitGrandeCarte();
+      construitListeCarte();
+    });
   });
   document.querySelectorAll('[data-action="retour"]').forEach(function (b) {
     b.addEventListener('click', revient);

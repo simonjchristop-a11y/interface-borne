@@ -12,10 +12,14 @@ interface-borne/
 ├── moteur_borne.json           ← base de données générée (source)
 ├── moteur_borne.js             ← la même base, embarquée pour le navigateur
 ├── model-epci.HTML             ← maquette d'origine du design
+├── communes.geojson            ← contours des 335 communes (source carte)
+├── epci.geojson                ← contours des 19 territoires (source carte)
+├── departement.geojson         ← contour du département (source carte)
 ├── assets/
 │   ├── css/borne.css
 │   ├── fonts/                  ← polices Charm + Montserrat (hors ligne)
 │   ├── img/                    ← fond de la borne + logos du bandeau
+│   ├── js/carte-data.js        ← contours convertis pour la carte (SVG)
 │   ├── js/borne.js             ← logique de l'interface
 │   └── js/openseadragon.min.js ← visionneuse zoom/panoramique (embarquée, hors ligne)
 └── base/                       ← médias (vignettes, dzi, logos, txt)
@@ -27,6 +31,14 @@ interface-borne/
   des 19 territoires (logos), texte de bienvenue et diaporama légendé des
   270 vignettes (clic sur le diaporama = ouverture du panorama).
 - **Territoires** : clic sur un logo EPCI → ses communes.
+- **Carte de l'Ardèche** : bouton sur l'accueil → grande carte des 19
+  territoires (dessinée en SVG, sans connexion internet) avec liste
+  synchronisée ; clic sur un territoire → ses communes. Chaque page de
+  territoire et de commune affiche une mini-carte : communes cliquables
+  directement sur la carte, surlignage or de l'endroit où l'on se trouve.
+  Source : `communes.geojson` + `epci.geojson`, convertis en
+  `assets/js/carte-data.js`. La zone « CC de Cèze Cévennes » est grisée
+  (aucun panorama dans l'exposition).
 - **Panoramique** : zoom et déplacement au doigt (piurement tactile, molette
   et double-clic fonctionnent aussi), navigation entre panoramas d'une même
   commune, panneau d'informations (résolution, taille réelle du tirage).
@@ -73,6 +85,26 @@ territoires), regénérer la version embarquée :
 
 ```
 python -c "open('moteur_borne.js','w',encoding='utf-8').write('window.MOTEUR_BORNE = ' + open('moteur_borne.json',encoding='utf-8').read() + ';')"
+```
+
+## Régénérer les données de la carte
+
+Si les fichiers GeoJSON changent, reconvertir :
+
+```
+python -c "
+import json
+src = {k: json.load(open(k + '.geojson', encoding='utf-8')) for k in ('communes', 'epci', 'departement')}
+def polygones(g):
+    geom = g['geometry']
+    return [geom['coordinates']] if geom['type'] == 'Polygon' else geom['coordinates']
+data = {
+    'departement': {'nom': src['departement']['features'][0]['properties']['nom'], 'polygones': polygones(src['departement']['features'][0])},
+    'epcis': [{'nom': f['properties']['nom'], 'polygones': polygones(f)} for f in src['epci']['features']],
+    'communes': [{'nom': f['properties']['nom'], 'code': f['properties'].get('code_insee'), 'polygones': polygones(f)} for f in src['communes']['features']],
+}
+open('assets/js/carte-data.js', 'w', encoding='utf-8').write('window.CARTE_DATA = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
+"
 ```
 
 ## Emplacement des médias

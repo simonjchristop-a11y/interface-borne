@@ -16,7 +16,10 @@
   </header>
   <div class="accueil-corps">
     <div class="panneau-gauche">
-      <div id="grille-epcis" class="grille-logos"></div>
+      <div class="panneau-gauche-contenu">
+        <button class="btn btn-carte-accueil" data-nav="carte">Carte de l'Ardèche</button>
+        <div id="grille-epcis" class="grille-logos"></div>
+      </div>
     </div>
     <div class="panneau-droit">
       <div class="boite-bienvenue">
@@ -44,14 +47,23 @@
     <div class="bandeau-espace"></div>
     <button class="btn" data-nav="accueil">Accueil</button>
   </header>
-  <p id="epci-texte" class="texte-territoire"></p>
-  <h2 class="section-titre">Les communes</h2>
-  <div class="carrousel-cadre etendu">
-    <button class="fleche fleche-gauche" aria-label="Page précédente">‹</button>
-    <div id="epci-communes" class="carrousel"></div>
-    <button class="fleche fleche-droite" aria-label="Page suivante">›</button>
+  <div class="page-corps">
+    <div class="page-principal">
+      <p id="epci-texte" class="texte-territoire"></p>
+      <h2 class="section-titre">Les communes</h2>
+      <div class="carrousel-cadre etendu">
+        <button class="fleche fleche-gauche" aria-label="Page précédente">‹</button>
+        <div id="epci-communes" class="carrousel"></div>
+        <button class="fleche fleche-droite" aria-label="Page suivante">›</button>
+      </div>
+      <div id="epci-points" class="points"></div>
+    </div>
+    <aside class="page-carte">
+      <h2 class="mini-carte-titre">Dans l'Ardèche</h2>
+      <div id="mini-carte-epci" class="mini-carte"></div>
+      <p class="mini-carte-aide">Touchez une commune pour la visiter</p>
+    </aside>
   </div>
-  <div id="epci-points" class="points"></div>
 </section>
 
 <section id="ecran-commune" class="ecran">
@@ -67,13 +79,41 @@
     <div class="bandeau-espace"></div>
     <button class="btn" data-nav="accueil">Accueil</button>
   </header>
-  <p id="commune-texte" class="texte-territoire"></p>
-  <div class="carrousel-cadre etendu">
-    <button class="fleche fleche-gauche" aria-label="Page précédente">‹</button>
-    <div id="commune-vignettes" class="carrousel"></div>
-    <button class="fleche fleche-droite" aria-label="Page suivante">›</button>
+  <div class="page-corps">
+    <div class="page-principal">
+      <p id="commune-texte" class="texte-territoire"></p>
+      <div class="carrousel-cadre etendu">
+        <button class="fleche fleche-gauche" aria-label="Page précédente">‹</button>
+        <div id="commune-vignettes" class="carrousel"></div>
+        <button class="fleche fleche-droite" aria-label="Page suivante">›</button>
+      </div>
+      <div id="commune-points" class="points"></div>
+    </div>
+    <aside class="page-carte">
+      <h2 class="mini-carte-titre">Vous êtes ici</h2>
+      <div id="mini-carte-commune" class="mini-carte"></div>
+    </aside>
   </div>
-  <div id="commune-points" class="points"></div>
+</section>
+
+<section id="ecran-carte" class="ecran">
+  <header class="bandeau bandeau-page">
+    <button class="btn" data-action="retour">Retour</button>
+    <div class="barre-titre">
+      <h1 class="bandeau-nom">Carte de l'Ardèche</h1>
+    </div>
+    <div class="bandeau-espace"></div>
+    <button class="btn" data-nav="accueil">Accueil</button>
+  </header>
+  <div class="carte-corps-carte">
+    <div class="carte-zone">
+      <svg id="carte-svg" role="img" aria-label="Carte des territoires de l'Ardèche"></svg>
+    </div>
+    <aside class="carte-liste-zone">
+      <h2 class="carte-liste-titre">Les 19 territoires</h2>
+      <div id="carte-liste" class="carte-liste"></div>
+    </aside>
+  </div>
 </section>
 
 <section id="ecran-pano" class="ecran ecran-pano">
@@ -101,6 +141,7 @@
 </section>
 
 <script src="moteur_borne.js"></script>
+<script src="assets/js/carte-data.js"></script>
 <script src="assets/js/openseadragon.min.js"></script>
 <script src="assets/js/borne.js"></script>
 </body>

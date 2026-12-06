@@ -624,3 +624,176 @@ img { -webkit-user-drag: none; }
 }
 #osd .openseadragon-container { background: #000 !important; }
 .navigator { border: 1px solid var(--or) !important; }
+
+/* ===== Carte de l'Ardeche ===== */
+
+.panneau-gauche-contenu {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+  min-height: 0;
+}
+.btn-carte-accueil { flex: 0 0 auto; width: 100%; font-size: 1.05rem; padding: .8rem 1rem; }
+
+/* Pages EPCI / commune avec mini-carte laterale */
+.page-corps {
+  flex: 1;
+  display: flex;
+  gap: 1.2rem;
+  margin-top: 1.2rem;
+  min-height: 0;
+}
+.page-principal {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.page-carte {
+  flex: 0 0 30%;
+  background: var(--verre);
+  border: var(--bordure-or);
+  border-radius: 1.6rem;
+  padding: 1rem 1.2rem;
+  backdrop-filter: blur(15px);
+  box-shadow: var(--ombre);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.mini-carte-titre {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--or-clair);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  margin-bottom: .6rem;
+}
+.mini-carte { flex: 1; min-height: 0; display: flex; }
+.mini-carte svg { width: 100%; height: 100%; }
+.mini-carte-aide {
+  margin-top: .6rem;
+  font-size: .85rem;
+  color: rgba(255, 255, 255, .6);
+  text-align: center;
+}
+
+/* Traces SVG de la carte */
+.carte-dept {
+  fill: rgba(0, 0, 0, 0.35);
+  stroke: var(--or);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.poly-epci {
+  fill: rgba(197, 160, 89, 0.18);
+  stroke: rgba(197, 160, 89, 0.8);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  cursor: pointer;
+  transition: fill .15s;
+}
+.poly-epci:hover,
+.poly-epci.actif { fill: rgba(197, 160, 89, 0.55); }
+.poly-epci-vide {
+  fill: rgba(255, 255, 255, 0.05);
+  stroke: rgba(255, 255, 255, 0.25);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+.poly-autre {
+  fill: rgba(255, 255, 255, 0.05);
+  stroke: rgba(197, 160, 89, 0.3);
+  stroke-width: 1;
+}
+.poly-autre-vide {
+  fill: rgba(255, 255, 255, 0.02);
+  stroke: rgba(255, 255, 255, 0.15);
+  stroke-width: .8;
+}
+.poly-commune {
+  fill: rgba(0, 0, 0, 0);
+  stroke: rgba(224, 192, 132, 0.75);
+  stroke-width: 1;
+  cursor: pointer;
+  transition: fill .15s;
+}
+.poly-commune:hover,
+.poly-commune.actif { fill: var(--or); }
+
+/* Ecran carte plein */
+.carte-corps-carte {
+  flex: 1;
+  display: flex;
+  gap: 1.2rem;
+  margin-top: 1.2rem;
+  min-height: 0;
+}
+.carte-zone {
+  flex: 1;
+  background: var(--verre);
+  border: var(--bordure-or);
+  border-radius: 1.6rem;
+  padding: 1rem;
+  backdrop-filter: blur(15px);
+  box-shadow: var(--ombre);
+  min-width: 0;
+  display: flex;
+}
+.carte-zone svg { width: 100%; height: 100%; }
+.carte-liste-zone {
+  flex: 0 0 30%;
+  background: var(--verre);
+  border: var(--bordure-or);
+  border-radius: 1.6rem;
+  padding: 1.2rem;
+  backdrop-filter: blur(15px);
+  box-shadow: var(--ombre);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.carte-liste-titre {
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--or-clair);
+  letter-spacing: .04em;
+  margin-bottom: .8rem;
+}
+.carte-liste {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--or) transparent;
+  touch-action: pan-y;
+  padding-right: .3rem;
+}
+.carte-liste::-webkit-scrollbar { width: 5px; }
+.carte-liste::-webkit-scrollbar-thumb { background: var(--or); border-radius: 10px; }
+.carte-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .8rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(197, 160, 89, 0.3);
+  border-radius: .8rem;
+  padding: .65rem .9rem;
+  color: #fff;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 300;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+  touch-action: manipulation;
+}
+.carte-item:active { background: var(--or); transform: scale(.98); }
+.carte-item.actif { background: rgba(197, 160, 89, 0.4); border-color: var(--or-clair); }
+.carte-item-nom { min-width: 0; }
+.carte-item-nb { flex: 0 0 auto; font-size: .85rem; color: var(--or-clair); }
